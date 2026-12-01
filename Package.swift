@@ -1,0 +1,99 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "store",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "Store", targets: ["Store"]),
+
+        .library(name: "Store Foundation Integration", targets: ["Store Foundation Integration"]),
+        .library(name: "Store Test Support", targets: ["Store Test Support"]),
+    ],
+    dependencies: [
+        .package(
+            url: "https://github.com/rule-codes/index",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/difference",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ordinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/cardinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/tagged",
+            branch: "main"
+        ),
+    ],
+    targets: [
+        .target(
+            name: "Store",
+            dependencies: [
+                .product(name: "Index", package: "index"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Difference", package: "difference"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ],
+            path: "Sources/Store"
+        ),
+
+        .target(
+            name: "Store Foundation Integration",
+            dependencies: [
+                .target(name: "Store")
+            ],
+            path: "Sources/Store Foundation Integration"
+        ),
+        .target(
+            name: "Store Test Support",
+            dependencies: [
+                .target(name: "Store"),
+                .product(name: "Index Test Support", package: "index"),
+            ],
+            path: "Tests/Support"
+        ),
+        .testTarget(
+            name: "Store Tests",
+            dependencies: [
+                .target(name: "Store"),
+                .target(name: "Store Test Support"),
+                .product(name: "Difference", package: "difference"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Tagged", package: "tagged"),
+                .target(name: "Store Foundation Integration"),
+            ],
+            path: "Tests/Store Tests"
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets {
+    target.swiftSettings = [
+        .strictMemorySafety(),
+        .enableUpcomingFeature("ExistentialAny"),
+        .enableUpcomingFeature("InternalImportsByDefault"),
+        .enableUpcomingFeature("MemberImportVisibility"),
+        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        .enableExperimentalFeature("Lifetimes"),
+        .enableUpcomingFeature("InferIsolatedConformances"),
+        .enableExperimentalFeature("RawLayout"),
+    ]
+}
