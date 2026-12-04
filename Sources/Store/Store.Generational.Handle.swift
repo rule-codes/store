@@ -18,5 +18,11 @@ extension Store::Store.Generational {
             self.index = Int(bitPattern: index)
             self.generation = Int(bitPattern: generation)
         }
+
+        @available(*, deprecated, message: "rewrite: Handle.init(index: Ordinal(UInt(bitPattern: $0)), generation: Cardinal(UInt(bitPattern: $1)))")
+        @inlinable
+        public init(index: Int, generation: Int) {
+            self.init(index: Ordinal(UInt(bitPattern: index)), generation: Cardinal(UInt(bitPattern: generation)))
+        }
     }
 }
