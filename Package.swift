@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Store", targets: ["Store"]),
-
-        .library(name: "Store Foundation Integration", targets: ["Store Foundation Integration"]),
-        .library(name: "Store Test Support", targets: ["Store Test Support"]),
+        .library(name: "Store", targets: ["Store"])
     ],
     dependencies: [
         .package(
@@ -52,32 +49,15 @@ let package = Package(
             path: "Sources/Store"
         ),
 
-        .target(
-            name: "Store Foundation Integration",
-            dependencies: [
-                .target(name: "Store")
-            ],
-            path: "Sources/Store Foundation Integration"
-        ),
-        .target(
-            name: "Store Test Support",
-            dependencies: [
-                .target(name: "Store"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Store Tests",
             dependencies: [
                 .target(name: "Store"),
-                .target(name: "Store Test Support"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Tagged", package: "tagged"),
-                .target(name: "Store Foundation Integration"),
             ],
             path: "Tests/Store Tests"
         ),

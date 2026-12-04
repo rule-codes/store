@@ -3,7 +3,6 @@ import Difference
 import Index
 import Ordinal
 import Store
-import Store_Test_Support
 import Tagged
 import Testing
 
