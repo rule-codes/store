@@ -78,7 +78,7 @@ private struct RangedSlots: Store.Ledgered.`Protocol`, ~Copyable {
         let lower = Int(range.lowerBound.underlying.rawValue)
         let upper = Int(range.upperBound.underlying.rawValue)
         deinitializedRanges.append(lower..<upper)
-        (lower..<upper).forEach { slots[$0] = nil }
+        for element in lower..<upper { slots[element] = nil }
     }
 }
 
@@ -304,6 +304,7 @@ extension `Store.Protocol Defaults Tests` {
                         visited.append(copy value)
                         if value == 20 { throw .stopped }
                     }
+
                 case "reduce":
                     _ = try store.reduce(into: 0) {
                         (sum: inout Int, value: borrowing Int) throws(VisitFailure) in
@@ -312,6 +313,7 @@ extension `Store.Protocol Defaults Tests` {
                         sum += value
                         partial = sum
                     }
+
                 default:
                     _ = try store.contains { (value: borrowing Int) throws(VisitFailure) -> Bool in
                         visited.append(copy value)
