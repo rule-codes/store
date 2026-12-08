@@ -1,9 +1,0 @@
-description: "Typed slot storage for Swift: initialize, read, move and destroy slots one at a time, for Copyable and ~Copyable elements."
-topics:
-  - primitives
-  - store
-  - state
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
