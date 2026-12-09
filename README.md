@@ -1,6 +1,6 @@
 # store
 
-Use this package when you are writing or consuming the slot-level contract underneath a container: a fixed number of typed slots that the caller initializes, reads, mutates and moves out of one at a time, for `Copyable` and `~Copyable` elements alike. Start from `Store.Protocol` to write generic code over any such store, `Store.Inline<Element, n>` for slots stored inline with a compile-time capacity, `Store.Split<Lanes, Elements>` to pair a per-slot side plane with the element plane, and `Store.Initialization<Element>` with `Store.Ledgered.Protocol` to record which slots are initialized. For a heap-allocated column, dense or generational, use swift-storage instead; for a container with an ordering or growth policy use a buffer from swift-buffer.
+Use this package when you are writing or consuming the slot-level contract underneath a container: a fixed number of typed slots that the caller initializes, reads, mutates and moves out of one at a time, for `Copyable` and `~Copyable` elements alike. Start from `Store.Protocol` to write generic code over any such store, `Store.Inline<Element, n>` for slots stored inline with a compile-time capacity, `Store.Split<Lanes, Elements>` to pair a per-slot side plane with the element plane, and `Store.Initialization<Element>` with `Store.Ledgered.Protocol` to record which slots are initialized. For a heap-allocated column, dense or generational, use storage instead; for a container with an ordering or growth policy use a buffer from buffer.
 
 ## Laws
 
