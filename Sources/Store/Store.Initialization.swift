@@ -5,7 +5,7 @@ public import Tagged
 
 extension Store::Store {
 
-    public enum Initialization<Element: ~Copyable & ~Escapable>: Sendable, Equatable {
+    @frozen public enum Initialization<Element: ~Copyable & ~Escapable>: Sendable, Equatable {
 
         case empty
 
@@ -148,9 +148,6 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
         return nil
     }
 
-    /// The ledger after `slot` becomes initialized.
-    ///
-    /// - Precondition: `slot` is vacant, and the result is at most two ranges.
     @inlinable
     public func inserting(_ slot: Index<Element>) -> Self {
         precondition(!contains(slot), "Store.Initialization.inserting(_:): slot is already initialized")
@@ -177,9 +174,6 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
         }
     }
 
-    /// The ledger after `slot` becomes vacant.
-    ///
-    /// - Precondition: `slot` is initialized, and the result is at most two ranges.
     @inlinable
     public func removing(_ slot: Index<Element>) -> Self {
         precondition(contains(slot), "Store.Initialization.removing(_:): slot is not initialized")

@@ -1,1 +1,1 @@
-public enum Store {}
+@frozen public enum Store {}
