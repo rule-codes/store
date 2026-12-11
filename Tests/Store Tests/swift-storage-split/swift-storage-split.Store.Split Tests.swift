@@ -59,5 +59,26 @@ extension `swift-storage-split.Store.Split Tests` {
             #expect(laneCap == Index<UInt8>.Count(4))
             #expect(payload0 == 1000)
         }
+
+        @Test
+        func `capacity and slot operations reach the element plane only`() {
+            var split = Store.Split(
+                lanes: Store.Inline<UInt8, 2>(),
+                elements: Store.Inline<Int, 4>()
+            )
+            let cap = split.capacity
+            #expect(cap == Index<Int>.Count(4))
+
+            split.initialize(at: Index<Int>(0), to: 10)
+            split.initialize(at: Index<Int>(1), to: 20)
+            split.swapAt(Index<Int>(0), Index<Int>(1))
+            split.swapAt(Index<Int>(1), Index<Int>(1))
+            let moved = split.move(at: Index<Int>(0))
+            let elements = split.elements.initialization
+            let lanes = split.lanes.initialization
+            #expect(moved == 20)
+            #expect(elements == .one(Swift.Range<Index<Int>>(start: Index<Int>(1), count: .one)))
+            #expect(lanes == .empty)
+        }
     }
 }

@@ -148,5 +148,41 @@ extension `Store.Initialization Tests` {
             let drained = split.removing(.zero).removing(2).removing(3)
             #expect(drained == .empty)
         }
+
+        @Test
+        func `inserting a slot that is already initialized traps`() async {
+            await #expect(processExitsWith: .failure) {
+                _ = Store::Store.Initialization<Int>.linear(count: 2).inserting(1)
+            }
+        }
+
+        @Test
+        func `inserting a slot that needs a third range traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let ledger = Store::Store.Initialization<Int>.two(
+                    first: Swift.Range<Index<Int>>(start: 6, count: .one),
+                    second: Swift.Range<Index<Int>>(start: .zero, count: .one)
+                )
+                _ = ledger.inserting(3)
+            }
+        }
+
+        @Test
+        func `removing a slot that is vacant traps`() async {
+            await #expect(processExitsWith: .failure) {
+                _ = Store::Store.Initialization<Int>.linear(count: 2).removing(2)
+            }
+        }
+
+        @Test
+        func `removing a slot that needs a third range traps`() async {
+            await #expect(processExitsWith: .failure) {
+                let ledger = Store::Store.Initialization<Int>.two(
+                    first: Swift.Range<Index<Int>>(start: 6, count: .one),
+                    second: Swift.Range<Index<Int>>(start: .zero, count: 3)
+                )
+                _ = ledger.removing(1)
+            }
+        }
     }
 }

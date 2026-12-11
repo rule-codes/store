@@ -36,4 +36,10 @@ Class: atom.
 
 ## Laws
 
+- `Store::Store.Laws.clearing(_:)`
+- `Store::Store.Laws.copying(_:to:)`
+- `Store::Store.Laws.destroying(_:range:make:)`
 - `Store::Store.Laws.direct(_:at:and:write:rewrite:)`
+- `Store::Store.Laws.filling(_:with:)`
+- `Store::Store.Laws.reusable(_:at:write:rewrite:)`
+- `Store::Store.Laws.visiting(_:)`

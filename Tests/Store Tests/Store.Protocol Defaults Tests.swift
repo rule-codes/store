@@ -155,6 +155,37 @@ extension `Store.Protocol Defaults Tests` {
         }
 
         @Test
+        func `The default swap leaves equal indices untouched and otherwise moves both elements across`() {
+            var store = CheckedSlots<Int>([10, 20, 30])
+            store.swapAt(1, 1)
+            let untouched = store.slots
+            let movesBefore = store.movedSlots
+            #expect(untouched == [10, 20, 30])
+            #expect(movesBefore.isEmpty)
+
+            store.swapAt(0, 2)
+            let slots = store.slots
+            let moves = store.movedSlots
+            let initializations = store.initializedSlots
+            #expect(slots == [30, 20, 10])
+            #expect(moves == [0, 2])
+            #expect(initializations == [0, 2])
+        }
+
+        @Test
+        func `The default unshare leaves every slot and the ledger as they were`() {
+            var store = CheckedSlots<Int>([10, nil, 30])
+            let ledger = store.initialization
+            store.unshare()
+            let slots = store.slots
+            let after = store.initialization
+            let moves = store.movedSlots
+            #expect(slots == [10, nil, 30])
+            #expect(after == ledger)
+            #expect(moves.isEmpty)
+        }
+
+        @Test
         func `Moving one element transfers it to a vacant slot that can be reused`() {
             var store = CheckedSlots<Int>([10, nil, nil])
             store.move(from: 0, to: 2)

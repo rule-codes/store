@@ -211,6 +211,61 @@ extension `Store.Inline Tests` {
         }
 
         @Test
+        func `initializing a slot that is already initialized traps`() async {
+            await #expect(processExitsWith: .failure) {
+                var s = Store::Store.Inline<Int, 4>()
+                s.initialize(at: 1, to: 1)
+                s.initialize(at: 1, to: 2)
+            }
+        }
+
+        @Test
+        func `initializing a slot that needs a third range traps`() async {
+            await #expect(processExitsWith: .failure) {
+                var s = Store::Store.Inline<Int, 8>()
+                s.initialize(at: 0, to: 0)
+                s.initialize(at: 6, to: 6)
+                s.initialize(at: 3, to: 3)
+            }
+        }
+
+        @Test
+        func `moving a vacant slot traps`() async {
+            await #expect(processExitsWith: .failure) {
+                var s = Store::Store.Inline<Int, 4>()
+                s.initialize(at: 0, to: 0)
+                _ = s.move(at: 1)
+            }
+        }
+
+        @Test
+        func `swapping with a vacant slot traps`() async {
+            await #expect(processExitsWith: .failure) {
+                var s = Store::Store.Inline<Int, 4>()
+                s.initialize(at: 0, to: 0)
+                s.swapAt(0, 2)
+            }
+        }
+
+        @Test
+        func `an owner may overwrite the ledger with a shape it knows to be true`() {
+            var s = Store::Store.Inline<Int, 4>()
+            s.initialize(at: 0, to: 10)
+            s.initialize(at: 1, to: 20)
+            s.initialize(at: 2, to: 30)
+            let rotated = Store::Store.Initialization<Int>.two(
+                first: Swift.Range<Index<Int>>(start: 1, count: 2),
+                second: Swift.Range<Index<Int>>(start: .zero, count: .one)
+            )
+            s.initialization = rotated
+            var visited: [Int] = []
+            s.forEach { visited.append($0) }
+            let ledger = s.initialization
+            #expect(ledger == rotated)
+            #expect(visited == [20, 30, 10])
+        }
+
+        @Test
         func `move only elements ride the seam`() {
 
             Probe2.reset()
