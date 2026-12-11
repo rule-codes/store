@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Store", targets: ["Store"])
+        .library(name: "Store", targets: ["Store"]),
+        .library(name: "Store Test Support", targets: ["Store Test Support"]),
     ],
     dependencies: [
         .package(
@@ -49,10 +50,19 @@ let package = Package(
             path: "Sources/Store"
         ),
 
+        .target(
+            name: "Store Test Support",
+            dependencies: [
+                .target(name: "Store")
+            ],
+            path: "Tests/Support"
+        ),
+
         .testTarget(
             name: "Store Tests",
             dependencies: [
                 .target(name: "Store"),
+                .target(name: "Store Test Support"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),

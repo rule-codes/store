@@ -7,6 +7,7 @@ Class: atom.
 ## Products
 
 - `Store` (library)
+- `Store Test Support` (library)
 
 ## Platforms
 
@@ -32,3 +33,7 @@ Class: atom.
 - `Store.Split` (struct)
 - `Store.Split.Lane` (typealias)
 - `__StoreDirectProtocol` (protocol)
+
+## Laws
+
+- `Store::Store.Laws.direct(_:at:and:write:rewrite:)`
