@@ -1,6 +1,6 @@
 extension Store::Store {
 
-    @frozen public enum Ledgered {}
+    public enum Ledgered {}
 }
 
 extension Store::Store.Ledgered {

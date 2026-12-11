@@ -1,4 +1,4 @@
 extension Store::Store {
 
-    @frozen public enum Generational {}
+    public enum Generational {}
 }
