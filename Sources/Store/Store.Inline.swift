@@ -13,13 +13,6 @@ extension Store::Store {
         @usableFromInline
         internal var _initialization: Store::Store.Initialization<Element>
 
-        @_rawLayout(likeArrayOf: Element, count: n)
-        @usableFromInline
-        internal struct _Raw: ~Copyable {
-            @usableFromInline
-            internal init() {}
-        }
-
         @usableFromInline
         internal var _storage: _Raw
 

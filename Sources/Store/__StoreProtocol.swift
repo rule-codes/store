@@ -19,24 +19,6 @@ extension __StoreProtocol where Self: ~Copyable {
             slot += .one
         }
     }
-}
-
-extension __StoreLedgeredProtocol where Self: ~Copyable {
-
-    @inlinable
-    public mutating func clear() {
-        let ledger = initialization
-        ledger.forEach { range in deinitialize(range: range) }
-        initialization = .empty
-    }
-
-    @inlinable
-    public mutating func removeAll() {
-        clear()
-    }
-}
-
-extension __StoreProtocol where Self: ~Copyable {
 
     @inlinable
     public mutating func move(from source: Index<Element>, to destination: Index<Element>) {
@@ -58,7 +40,7 @@ extension __StoreProtocol where Self: ~Copyable {
                 let step: Index<Element>.Count = remaining.subtract.saturating(.one)
                 let offset = Index<Element>.Offset(fromZero: step.map(Ordinal.init))
 
-                do {
+                do throws(Ordinal.Error) {
                     let sourceSlot = try source + offset
                     let destinationSlot = try destination + offset
                     move(from: sourceSlot, to: destinationSlot)

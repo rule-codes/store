@@ -17,7 +17,7 @@ struct `Heap Store`<Element>: ~Copyable {
     @inlinable
     init(capacity: Index<Element>.Count) {
         self._capacity = capacity
-        self._base = unsafe UnsafeMutablePointer<Element>.allocate(
+        unsafe self._base = UnsafeMutablePointer<Element>.allocate(
             capacity: Int(bitPattern: capacity)
         )
     }
@@ -72,7 +72,7 @@ struct `Noncopyable Heap Store`<Element: ~Copyable>: ~Copyable {
     @inlinable
     init(capacity: Index<Element>.Count) {
         self._capacity = capacity
-        self._base = unsafe UnsafeMutablePointer<Element>.allocate(
+        unsafe self._base = UnsafeMutablePointer<Element>.allocate(
             capacity: Int(bitPattern: capacity)
         )
     }
@@ -135,7 +135,9 @@ func driveTokenSeam<S: Store.`Protocol` & ~Copyable>(
     return store.move(at: slot)
 }
 
-@Suite struct `Store capabilities preserve element access mutation and transfer` {
+enum `Store.Protocol Tests` {}
+
+extension `Store.Protocol Tests` {
 
     @Suite struct `Store construction and element operations preserve capacity and reusable slots` {
 

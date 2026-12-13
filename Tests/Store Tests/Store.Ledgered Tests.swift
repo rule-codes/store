@@ -46,8 +46,8 @@ extension `Store.Ledgered Tests` {
         @Test
         func `the settable ledger requirement is generically writable and readable`() {
             var store = TwoSlot()
-            store.initialize(at: Index<Int>(Ordinal(UInt(0))), to: 7)
-            let one = Index<Int>(Ordinal(UInt(0)))..<Index<Int>(Ordinal(UInt(1)))
+            store.initialize(at: 0, to: 7)
+            let one: Swift.Range<Index<Int>> = 0..<1
             relabel(&store, to: .one(one))
             #expect(store.initialization == .one(one))
             relabel(&store, to: .empty)
@@ -58,10 +58,10 @@ extension `Store.Ledgered Tests` {
         func `the refinement is a Store.Protocol (seam ops reachable through the bound)`() {
             var store = TwoSlot()
             store.unshare()
-            store.initialize(at: Index<Int>(Ordinal(UInt(1))), to: 9)
-            let read = store[Index<Int>(Ordinal(UInt(1)))]
+            store.initialize(at: 1, to: 9)
+            let read = store[1]
             #expect(read == 9)
-            let moved = store.move(at: Index<Int>(Ordinal(UInt(1))))
+            let moved = store.move(at: 1)
             #expect(moved == 9)
         }
     }

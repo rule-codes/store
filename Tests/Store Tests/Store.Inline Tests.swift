@@ -22,6 +22,7 @@ extension Item {
 private enum Probe {}
 
 extension Probe {
+    // WHY: test-only destruction log; the suites that read it run serialized and reset it first.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -298,6 +299,7 @@ private struct MoveOnly: ~Copyable {
 private enum Probe2 {}
 
 extension Probe2 {
+    // WHY: test-only destruction log; the suites that read it run serialized and reset it first.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

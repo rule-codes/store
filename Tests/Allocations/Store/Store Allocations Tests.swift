@@ -8,7 +8,6 @@
         typealias StoreSplit = Store::Store.Split<StoreInline, StoreInline>
 
         // SAFETY: set once at first use and never mutated.
-
         nonisolated(unsafe) static let storeFirst: Index<Swift.Int> = .zero
         // SAFETY: set once at first use and never mutated.
         nonisolated(unsafe) static let storeSecond = Index<Swift.Int>(_unchecked: Ordinal(UInt(1)))

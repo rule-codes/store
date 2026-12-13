@@ -23,7 +23,7 @@ private struct TailStore: Store.`Protocol`, ~Copyable {
     }
 
     mutating func move(at slot: Index<Int>) -> Int {
-        precondition(Int(slot.underlying.rawValue) == values.count - 1)
+        precondition(values.indices.last == Int(slot.underlying.rawValue))
         moveCalls += 1
         return values.removeLast()
     }
@@ -77,7 +77,7 @@ private struct CopyOnWriteStore: Store.`Protocol` {
     }
 
     mutating func move(at slot: Index<Int>) -> Int {
-        precondition(Int(slot.underlying.rawValue) == storage.values.count - 1)
+        precondition(storage.values.indices.last == Int(slot.underlying.rawValue))
         unshare()
         return storage.values.removeLast()
     }

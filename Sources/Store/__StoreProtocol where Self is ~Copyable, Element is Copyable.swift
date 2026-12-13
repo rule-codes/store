@@ -7,6 +7,15 @@ public import Tagged
 extension __StoreProtocol where Self: ~Copyable, Element: Copyable {
 
     @inlinable
+    public mutating func fill(range: Swift.Range<Index<Element>>, with element: borrowing Element) {
+        var slot = range.lowerBound
+        while slot < range.upperBound {
+            initialize(at: slot, to: copy element)
+            slot += .one
+        }
+    }
+
+    @inlinable
     public func copy<Destination: __StoreProtocol & ~Copyable>(
         to destination: inout Destination,
         count: Index<Element>.Count
@@ -17,23 +26,6 @@ extension __StoreProtocol where Self: ~Copyable, Element: Copyable {
         while slot < upper {
             destination.initialize(at: slot, to: self[slot])
             slot += .one
-        }
-    }
-}
-
-extension __StoreLedgeredProtocol where Self: ~Copyable, Element: Copyable {
-
-    @inlinable
-    public func copy<Destination: __StoreProtocol & ~Copyable>(
-        to destination: inout Destination
-    ) where Destination.Element == Element {
-
-        initialization.forEach { range in
-            var slot = range.lowerBound
-            while slot < range.upperBound {
-                destination.initialize(at: slot, to: self[slot])
-                slot += .one
-            }
         }
     }
 }

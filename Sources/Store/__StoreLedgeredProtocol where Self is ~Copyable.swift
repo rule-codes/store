@@ -45,12 +45,16 @@ extension __StoreLedgeredProtocol where Self: ~Copyable {
         }
         return found
     }
-}
-
-extension __StoreLedgeredProtocol where Self: ~Copyable, Element: Equatable {
 
     @inlinable
-    public func contains(_ element: borrowing Element) -> Bool {
-        contains { $0 == element }
+    public mutating func clear() {
+        let ledger = initialization
+        ledger.forEach { range in deinitialize(range: range) }
+        initialization = .empty
+    }
+
+    @inlinable
+    public mutating func removeAll() {
+        clear()
     }
 }
