@@ -149,14 +149,14 @@ extension `Store.Initialization Tests` {
             #expect(drained == .empty)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `inserting a slot that is already initialized traps`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Store::Store.Initialization<Int>.linear(count: 2).inserting(1)
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `inserting a slot that needs a third range traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ledger = Store::Store.Initialization<Int>.two(
@@ -167,14 +167,14 @@ extension `Store.Initialization Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `removing a slot that is vacant traps`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Store::Store.Initialization<Int>.linear(count: 2).removing(2)
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `removing a slot that needs a third range traps`() async {
             await #expect(processExitsWith: .failure) {
                 let ledger = Store::Store.Initialization<Int>.two(

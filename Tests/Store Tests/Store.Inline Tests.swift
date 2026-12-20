@@ -211,7 +211,7 @@ extension `Store.Inline Tests` {
             #expect(total == 21)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `initializing a slot that is already initialized traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -220,7 +220,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `initializing a slot that needs a third range traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 8>()
@@ -230,7 +230,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `moving a vacant slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -239,7 +239,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `swapping with a vacant slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
