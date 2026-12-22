@@ -4,6 +4,14 @@ Use this package when you are writing or consuming the slot-level contract under
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/store", branch: "main")`
+- `.product(name: "Store", package: "store")`
+- `.product(name: "Store Test Support", package: "store")`
+
 ## Products
 
 - `Store` (library)
@@ -22,6 +30,7 @@ Class: atom.
 ### Store
 
 - `Store` (enum)
+- `Store.Contiguous` (enum)
 - `Store.Direct` (typealias)
 - `Store.Generational` (enum)
 - `Store.Generational.Handle` (struct)
@@ -33,6 +42,10 @@ Class: atom.
 - `Store.Split` (struct)
 - `Store.Split.Lane` (typealias)
 - `__StoreDirectProtocol` (protocol)
+
+### Store_Test_Support
+
+- `Store.Laws` (enum)
 
 ## Laws
 
