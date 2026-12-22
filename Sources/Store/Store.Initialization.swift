@@ -5,7 +5,7 @@ public import Tagged
 
 extension Store::Store {
 
-    @frozen public enum Initialization<Element: ~Copyable & ~Escapable>: Sendable, Equatable {
+    @frozen public enum Initialization<Element: ~Copyable & ~Escapable>: Hashable {
 
         case empty
 

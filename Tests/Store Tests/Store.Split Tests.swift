@@ -148,6 +148,20 @@ extension `Store.Split Tests` {
             #expect(laneSwaps == 0)
         }
 
+        @Test
+        func `Mutating through the element plane leaves the lane plane alone`() {
+            var store = Store.Split(
+                lanes: TailStore(values: [1, 2]),
+                elements: TailStore(values: [10, 20])
+            )
+            store.elements.swapAt(0, 1)
+
+            let elements = store.elements.values
+            let lanes = store.lanes.values
+            #expect(elements == [20, 10])
+            #expect(lanes == [1, 2])
+        }
+
         @Test(arguments: [false, true])
         func `Unsharing invokes both owned planes without changing their values`(
             throughProtocol: Bool

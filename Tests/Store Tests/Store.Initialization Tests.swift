@@ -149,6 +149,45 @@ extension `Store.Initialization Tests` {
             #expect(drained == .empty)
         }
 
+        @Test
+        func `removing from either span of a wrapped ledger keeps the other span in its place`() {
+            let low = Swift.Range<Index<Int>>(start: .zero, count: 2)
+            let high = Swift.Range<Index<Int>>(start: 4, count: 2)
+            let ledger = Store::Store.Initialization<Int>.two(first: low, second: high)
+            #expect(
+                ledger.removing(.zero)
+                    == .two(first: Swift.Range<Index<Int>>(start: 1, count: .one), second: high)
+            )
+            #expect(
+                ledger.removing(4)
+                    == .two(first: low, second: Swift.Range<Index<Int>>(start: 5, count: .one))
+            )
+        }
+
+        @Test
+        func `removing the middle of a span splits it when the other span is empty`() {
+            let none = Swift.Range<Index<Int>>(start: .zero, count: .zero)
+            let ledger = Store::Store.Initialization<Int>.two(
+                first: none,
+                second: Swift.Range<Index<Int>>(start: 4, count: 3)
+            )
+            #expect(
+                ledger.removing(5)
+                    == .two(
+                        first: Swift.Range<Index<Int>>(start: 4, count: .one),
+                        second: Swift.Range<Index<Int>>(start: 6, count: .one)
+                    )
+            )
+        }
+
+        @Test
+        func `.two is empty only when both spans are`() {
+            let none = Swift.Range<Index<Int>>(start: .zero, count: .zero)
+            let some = Swift.Range<Index<Int>>(start: 4, count: 2)
+            #expect(!Store::Store.Initialization<Int>.two(first: none, second: some).isEmpty)
+            #expect(Store::Store.Initialization<Int>.two(first: none, second: none).isEmpty)
+        }
+
         @Test(.timeLimit(.minutes(1)))
         func `inserting a slot that is already initialized traps`() async {
             await #expect(processExitsWith: .failure) {

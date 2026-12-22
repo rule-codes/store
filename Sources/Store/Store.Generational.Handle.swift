@@ -4,7 +4,7 @@ public import Ordinal
 extension Store::Store.Generational {
 
     @frozen
-    public struct Handle: Hashable, Sendable {
+    public struct Handle: Hashable {
 
         public let index: Int
 
