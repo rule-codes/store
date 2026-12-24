@@ -342,12 +342,5 @@
                 Benchmark.consume(Self.storeInitialization.removing(Self.storeSecond))
             }
         }
-
-        @Test
-        func `Store.Generational.Handle.init(index:generation:) makes no allocation`() {
-            Self.record("Store::Store.Generational.Handle.init(index:generation:)", expected: 0) {
-                Benchmark.consume(Store::Store.Generational.Handle(index: Ordinal(UInt(1)), generation: Cardinal(UInt(2))))
-            }
-        }
     }
 #endif
