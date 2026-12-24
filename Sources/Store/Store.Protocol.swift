@@ -18,6 +18,12 @@ public protocol __StoreProtocol: ~Copyable {
 
     mutating func swapAt(_ i: Index<Element>, _ j: Index<Element>)
 
+    mutating func moveInitialize(
+        from source: Index<Element>,
+        to destination: Index<Element>,
+        count: Index<Element>.Count
+    )
+
     mutating func unshare()
 }
 
