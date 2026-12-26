@@ -2,7 +2,6 @@ public import Store
 
 extension Store::Store {
 
-    @frozen
     public enum Laws {}
 }
 
