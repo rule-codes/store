@@ -32,33 +32,27 @@ extension __StoreProtocol where Self: ~Copyable {
         to destination: Index<Element>,
         count: Index<Element>.Count
     ) {
-        guard count > .zero, source != destination else { return }
+        guard source != destination else { return }
+        let end: Index<Element> = count.map(Ordinal.init)
         if destination > source {
 
-            var remaining: Index<Element>.Count = count
-            while remaining > .zero {
-                let step: Index<Element>.Count = remaining.subtract.saturating(.one)
-                let offset = Index<Element>.Offset(fromZero: step.map(Ordinal.init))
-
-                do throws(Ordinal.Error) {
-                    let sourceSlot = try source + offset
-                    let destinationSlot = try destination + offset
-                    move(from: sourceSlot, to: destinationSlot)
-                } catch {
-                    preconditionFailure("Offset derived from a count within the source and destination ranges: \(error)")
-                }
-                remaining = step
+            var offset = end
+            while offset > .zero {
+                offset = offset.predecessor.saturating()
+                move(
+                    from: source.advance.saturating(by: offset.map(Cardinal.init)),
+                    to: destination.advance.saturating(by: offset.map(Cardinal.init))
+                )
             }
         } else {
 
-            var sourceSlot = source
-            var destinationSlot = destination
-            var step: Index<Element>.Count = .zero
-            while step < count {
-                move(from: sourceSlot, to: destinationSlot)
-                sourceSlot += .one
-                destinationSlot += .one
-                step = step.add.saturating(.one)
+            var offset: Index<Element> = .zero
+            while offset < end {
+                move(
+                    from: source.advance.saturating(by: offset.map(Cardinal.init)),
+                    to: destination.advance.saturating(by: offset.map(Cardinal.init))
+                )
+                offset += .one
             }
         }
     }

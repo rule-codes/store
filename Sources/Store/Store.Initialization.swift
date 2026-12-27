@@ -30,7 +30,13 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
             return span.count
 
         case .two(let first, let second):
-            return first.count + second.count
+            guard second.upperBound <= first.lowerBound || first.upperBound <= second.lowerBound else {
+                return Self._span(
+                    from: min(first.lowerBound, second.lowerBound),
+                    to: max(first.upperBound, second.upperBound)
+                ).count
+            }
+            return first.count.add.saturating(second.count)
         }
     }
 
@@ -89,10 +95,13 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
     public func linearize(
         _ body: (Swift.Range<Index<Element>>, _ offset: Index<Element>) -> Void
     ) {
-        var offset: Index<Element> = .zero
-        forEach { range in
-            body(range, offset)
-            offset += range.count
+        switch self {
+        case .empty: break
+        case .one(let range): body(range, .zero)
+
+        case .two(let first, let second):
+            body(first, .zero)
+            body(second, first.count.map(Ordinal.init))
         }
     }
 }
@@ -102,7 +111,7 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
     @inlinable
     public static func linear(count: Index<Element>.Count) -> Self {
         guard count > .zero else { return .empty }
-        return .one(Swift.Range<Index<Element>>(start: .zero, count: count))
+        return .one(Self._span(from: .zero, to: count.map(Ordinal.init)))
     }
 }
 
@@ -126,79 +135,132 @@ extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
 extension Store::Store.Initialization where Element: ~Copyable & ~Escapable {
 
     @inlinable
+    package static func _span(
+        from lower: Index<Element>,
+        to upper: Index<Element>
+    ) -> Swift.Range<Index<Element>> {
+        guard lower < upper else { return upper..<upper }
+        return lower..<upper
+    }
+
+    @inlinable
     package static func _normalized(
         _ first: Swift.Range<Index<Element>>,
         _ second: Swift.Range<Index<Element>>
     ) -> Self {
         if first.isEmpty { return second.isEmpty ? .empty : .one(second) }
         if second.isEmpty { return .one(first) }
-        if first.upperBound == second.lowerBound { return .one(first.lowerBound..<second.upperBound) }
-        if second.upperBound == first.lowerBound { return .one(second.lowerBound..<first.upperBound) }
+        if first.upperBound == second.lowerBound {
+            return .one(Self._span(from: first.lowerBound, to: second.upperBound))
+        }
+        if second.upperBound == first.lowerBound {
+            return .one(Self._span(from: second.lowerBound, to: first.upperBound))
+        }
         return .two(first: first, second: second)
     }
 
     @inlinable
     package static func _extending(
         _ range: Swift.Range<Index<Element>>,
-        with slot: Index<Element>
+        with slot: Swift.Range<Index<Element>>
     ) -> Swift.Range<Index<Element>>? {
-        let next = Swift.Range<Index<Element>>(start: slot, count: .one).upperBound
-        if slot == range.upperBound { return range.lowerBound..<next }
-        if next == range.lowerBound { return slot..<range.upperBound }
+        if slot.lowerBound == range.upperBound {
+            return Self._span(from: range.lowerBound, to: slot.upperBound)
+        }
+        if slot.upperBound == range.lowerBound {
+            return Self._span(from: slot.lowerBound, to: range.upperBound)
+        }
         return nil
     }
 
     @inlinable
-    public func inserting(_ slot: Index<Element>) -> Self {
-        precondition(!contains(slot), "Store.Initialization.inserting(_:): slot is already initialized")
-        let single = Swift.Range<Index<Element>>(start: slot, count: .one)
+    package static func _inserting(
+        _ single: Swift.Range<Index<Element>>,
+        into range: Swift.Range<Index<Element>>
+    ) throws(Self.Error) -> Self {
+        guard !range.contains(single.lowerBound) else { throw .initialized }
+        if range.isEmpty { return .one(single) }
+        if let extended = Self._extending(range, with: single) { return .one(extended) }
+        return single.lowerBound > range.lowerBound
+            ? .two(first: single, second: range)
+            : .two(first: range, second: single)
+    }
+
+    @inlinable
+    package static func _inserting(
+        _ single: Swift.Range<Index<Element>>,
+        into first: Swift.Range<Index<Element>>,
+        _ second: Swift.Range<Index<Element>>
+    ) throws(Self.Error) -> Self {
+        if first.isEmpty { return try Self._inserting(single, into: second) }
+        if second.isEmpty { return try Self._inserting(single, into: first) }
+        guard !first.contains(single.lowerBound), !second.contains(single.lowerBound) else {
+            throw .initialized
+        }
+        if let extended = Self._extending(first, with: single) { return Self._normalized(extended, second) }
+        if let extended = Self._extending(second, with: single) { return Self._normalized(first, extended) }
+        throw .fragmented
+    }
+
+    @inlinable
+    public func inserting(_ slot: Index<Element>) throws(Self.Error) -> Self {
+        let next = slot.successor.saturating()
+        guard slot < next else { throw .unrepresentable }
         switch self {
         case .empty:
-            return .one(single)
+            return .one(slot..<next)
 
         case .one(let range):
-            if range.isEmpty { return .one(single) }
-            if let extended = Self._extending(range, with: slot) { return .one(extended) }
-            return slot > range.lowerBound
-                ? .two(first: single, second: range)
-                : .two(first: range, second: single)
+            return try Self._inserting(slot..<next, into: range)
 
         case .two(let first, let second):
-            if first.isEmpty { return Self.one(second).inserting(slot) }
-            if second.isEmpty { return Self.one(first).inserting(slot) }
-            if let extended = Self._extending(first, with: slot) { return Self._normalized(extended, second) }
-            if let extended = Self._extending(second, with: slot) { return Self._normalized(first, extended) }
-            preconditionFailure(
-                "Store.Initialization.inserting(_:): initializing this slot needs a third range"
-            )
+            return try Self._inserting(slot..<next, into: first, second)
         }
     }
 
     @inlinable
-    public func removing(_ slot: Index<Element>) -> Self {
-        precondition(contains(slot), "Store.Initialization.removing(_:): slot is not initialized")
-        let next = Swift.Range<Index<Element>>(start: slot, count: .one).upperBound
+    package static func _removing(
+        _ slot: Index<Element>,
+        from range: Swift.Range<Index<Element>>
+    ) throws(Self.Error) -> (
+        below: Swift.Range<Index<Element>>, above: Swift.Range<Index<Element>>
+    ) {
+        guard range.contains(slot) else { throw .vacant }
+        return (
+            Self._span(from: range.lowerBound, to: slot),
+            Self._span(from: slot.successor.saturating(), to: range.upperBound)
+        )
+    }
+
+    @inlinable
+    package static func _removing(
+        _ slot: Index<Element>,
+        from first: Swift.Range<Index<Element>>,
+        _ second: Swift.Range<Index<Element>>
+    ) throws(Self.Error) -> Self {
+        let isFirst = first.contains(slot)
+        let other = isFirst ? second : first
+        let (below, above) = try Self._removing(slot, from: isFirst ? first : second)
+        guard !other.isEmpty else { return Self._normalized(below, above) }
+        guard below.isEmpty || above.isEmpty else { throw .fragmented }
+        let remaining = below.isEmpty ? above : below
+        return isFirst
+            ? Self._normalized(remaining, other)
+            : Self._normalized(other, remaining)
+    }
+
+    @inlinable
+    public func removing(_ slot: Index<Element>) throws(Self.Error) -> Self {
         switch self {
         case .empty:
-            preconditionFailure("Store.Initialization.removing(_:): slot is not initialized")
+            throw .vacant
 
         case .one(let range):
-            return Self._normalized(range.lowerBound..<slot, next..<range.upperBound)
+            let (below, above) = try Self._removing(slot, from: range)
+            return Self._normalized(below, above)
 
         case .two(let first, let second):
-            let split = first.contains(slot) ? first : second
-            let other = first.contains(slot) ? second : first
-            let below = split.lowerBound..<slot
-            let above = next..<split.upperBound
-            precondition(
-                below.isEmpty || above.isEmpty || other.isEmpty,
-                "Store.Initialization.removing(_:): vacating this slot needs a third range"
-            )
-            if other.isEmpty { return Self._normalized(below, above) }
-            let remaining = below.isEmpty ? above : below
-            return first.contains(slot)
-                ? Self._normalized(remaining, other)
-                : Self._normalized(other, remaining)
+            return try Self._removing(slot, from: first, second)
         }
     }
 }

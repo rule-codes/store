@@ -1,6 +1,4 @@
-public import Cardinal
 import Difference
-public import Index
 public import Ordinal
 public import Tagged
 
@@ -8,10 +6,10 @@ extension __StoreLedgeredProtocol where Self: ~Copyable, Element: Copyable {
 
     @inlinable
     public mutating func fill(with element: borrowing Element) {
-        precondition(initialization.isEmpty, "Store.fill(with:): the store must be vacant")
-        let upper: Index<Element> = capacity.map(Ordinal.init)
-        fill(range: .zero..<upper, with: element)
-        initialization = .linear(count: capacity)
+        clear()
+        let ledger = Store::Store.Initialization<Element>.linear(count: capacity)
+        if case .one(let slots) = ledger { fill(range: slots, with: element) }
+        initialization = ledger
     }
 
     @inlinable
@@ -19,12 +17,6 @@ extension __StoreLedgeredProtocol where Self: ~Copyable, Element: Copyable {
         to destination: inout Destination
     ) where Destination.Element == Element {
 
-        initialization.forEach { range in
-            var slot = range.lowerBound
-            while slot < range.upperBound {
-                destination.initialize(at: slot, to: self[slot])
-                slot += .one
-            }
-        }
+        initialization.forEach { range in _copy(range: range, to: &destination) }
     }
 }

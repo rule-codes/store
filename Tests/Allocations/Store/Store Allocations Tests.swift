@@ -7,16 +7,11 @@
         typealias StoreInline = Store::Store.Inline<Swift.Int, 4>
         typealias StoreSplit = Store::Store.Split<StoreInline, StoreInline>
 
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let storeFirst: Index<Swift.Int> = .zero
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let storeSecond = Index<Swift.Int>(_unchecked: Ordinal(UInt(1)))
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let storeThird = Index<Swift.Int>(_unchecked: Ordinal(UInt(2)))
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let storeCount = Index<Swift.Int>.Count(UInt(2))
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let storeInitialization: Store::Store.Initialization<Swift.Int> = .linear(count: Self.storeCount)
+        static var storeFirst: Index<Swift.Int> { .zero }
+        static var storeSecond: Index<Swift.Int> { Index<Swift.Int>(_unchecked: Ordinal(UInt(1))) }
+        static var storeThird: Index<Swift.Int> { Index<Swift.Int>(_unchecked: Ordinal(UInt(2))) }
+        static var storeCount: Index<Swift.Int>.Count { Index<Swift.Int>.Count(UInt(2)) }
+        static var storeInitialization: Store::Store.Initialization<Swift.Int> { .linear(count: Self.storeCount) }
 
         static func storeFilled() -> StoreInline {
             var store = StoreInline()
@@ -332,14 +327,14 @@
         @Test
         func `Store.Initialization.inserting(_:) makes no allocation`() {
             Self.record("Store::Store.Initialization.inserting(_:)", expected: 0) {
-                Benchmark.consume(Self.storeInitialization.inserting(Self.storeThird))
+                do { Benchmark.consume(try Self.storeInitialization.inserting(Self.storeThird)) } catch { Issue.record("The ledger refused the slot") }
             }
         }
 
         @Test
         func `Store.Initialization.removing(_:) makes no allocation`() {
             Self.record("Store::Store.Initialization.removing(_:)", expected: 0) {
-                Benchmark.consume(Self.storeInitialization.removing(Self.storeSecond))
+                do { Benchmark.consume(try Self.storeInitialization.removing(Self.storeSecond)) } catch { Issue.record("The ledger refused the slot") }
             }
         }
 

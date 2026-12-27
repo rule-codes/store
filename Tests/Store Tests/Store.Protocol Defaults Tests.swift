@@ -2,6 +2,16 @@ import Ordinal
 import Store
 import Testing
 
+private func settled<Element>(
+    _ change: () throws(Store.Initialization<Element>.Error) -> Store.Initialization<Element>
+) -> Store.Initialization<Element> {
+    do throws(Store.Initialization<Element>.Error) {
+        return try change()
+    } catch {
+        preconditionFailure("The ledger refused a slot: \(error)")
+    }
+}
+
 private struct CheckedSlots<Element>: Store.Ledgered.`Protocol`, ~Copyable {
     var slots: [Element?]
     var initialization: Store.Initialization<Element> = .empty
@@ -11,7 +21,7 @@ private struct CheckedSlots<Element>: Store.Ledgered.`Protocol`, ~Copyable {
     init(_ slots: [Element?]) {
         self.slots = slots
         for (position, slot) in slots.enumerated() where slot != nil {
-            initialization = initialization.inserting(Index<Element>(Ordinal(UInt(position))))
+            initialization = settled { () throws(Store.Initialization<Element>.Error) in try initialization.inserting(Index<Element>(Ordinal(UInt(position)))) }
         }
     }
 
@@ -30,7 +40,7 @@ private struct CheckedSlots<Element>: Store.Ledgered.`Protocol`, ~Copyable {
         let position = Int(slot.underlying.rawValue)
         precondition(slots[position] == nil)
         initializedSlots.append(position)
-        initialization = initialization.inserting(slot)
+        initialization = settled { () throws(Store.Initialization<Element>.Error) in try initialization.inserting(slot) }
         slots[position] = element
     }
 
@@ -38,7 +48,7 @@ private struct CheckedSlots<Element>: Store.Ledgered.`Protocol`, ~Copyable {
         let position = Int(slot.underlying.rawValue)
         let value = slots[position]!
         movedSlots.append(position)
-        initialization = initialization.removing(slot)
+        initialization = settled { () throws(Store.Initialization<Element>.Error) in try initialization.removing(slot) }
         slots[position] = nil
         return value
     }
@@ -79,6 +89,25 @@ private struct RangedSlots: Store.Ledgered.`Protocol`, ~Copyable {
         let upper = Int(range.upperBound.underlying.rawValue)
         deinitializedRanges.append(lower..<upper)
         for element in lower..<upper { slots[element] = nil }
+    }
+}
+
+private struct SparseSlots: Store.`Protocol`, ~Copyable {
+    var slots: [UInt: Int]
+
+    var capacity: Index<Int>.Count { .init(UInt.max) }
+
+    subscript(slot: Index<Int>) -> Int {
+        get { slots[slot.underlying.rawValue]! }
+        set { slots[slot.underlying.rawValue] = newValue }
+    }
+
+    mutating func initialize(at slot: Index<Int>, to element: consuming Int) {
+        slots[slot.underlying.rawValue] = element
+    }
+
+    mutating func move(at slot: Index<Int>) -> Int {
+        slots.removeValue(forKey: slot.underlying.rawValue)!
     }
 }
 
@@ -137,6 +166,18 @@ extension `Store.Protocol Defaults Tests` {
             #expect(slots == (towardHigherSlots ? [nil, 10, 20, 30] : [10, 20, 30, nil]))
             #expect(moves == (towardHigherSlots ? [2, 1, 0] : [1, 2, 3]))
             #expect(initializations == (towardHigherSlots ? [3, 2, 1] : [0, 1, 2]))
+        }
+
+        @Test
+        func `Moving a run that ends at the last position an index can hold moves every element`() {
+            var store = SparseSlots(slots: [UInt.max - 1: 10, UInt.max: 20])
+            store.moveInitialize(from: Index<Int>(Ordinal(UInt.max - 1)), to: 0, count: 2)
+            let lowered = store.slots
+            #expect(lowered == [0: 10, 1: 20])
+
+            store.moveInitialize(from: 0, to: Index<Int>(Ordinal(UInt.max - 1)), count: 2)
+            let raised = store.slots
+            #expect(raised == [UInt.max - 1: 10, UInt.max: 20])
         }
 
         @Test
@@ -298,6 +339,27 @@ extension `Store.Protocol Defaults Tests` {
                 #expect(log.ids.sorted() == [0, 1])
             }
             #expect(log.ids.sorted() == [0, 1])
+        }
+
+        @Test
+        func `Filling a store that holds elements replaces and destroys each of them once`() {
+            let log = DestructionLog()
+            var store = CheckedSlots<TrackedItem>([TrackedItem(0, log: log), nil, TrackedItem(2, log: log)])
+            store.fill(with: TrackedItem(9, log: log))
+
+            let ids = store.slots.map { $0?.id }
+            let ledger = store.initialization
+            #expect(ids == [9, 9, 9])
+            #expect(ledger == .linear(count: 3))
+            #expect(log.ids.sorted() == [0, 2])
+        }
+
+        @Test
+        func `Filling a store without slots leaves its ledger empty`() {
+            var store = CheckedSlots<Int>([])
+            store.fill(with: 7)
+            let ledger = store.initialization
+            #expect(ledger == .empty)
         }
 
         @Test

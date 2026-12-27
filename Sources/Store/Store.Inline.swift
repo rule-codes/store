@@ -25,13 +25,9 @@ extension Store::Store {
 
         deinit {
             _initialization.forEach { range in
-                guard !range.isEmpty else { return }
-                withUnsafePointer(to: _storage) { raw in
-                    let base = unsafe UnsafeMutableRawPointer(mutating: UnsafeRawPointer(raw))
-                        .assumingMemoryBound(to: Element.self)
-                    unsafe (base + Index<Element>.Offset(fromZero: range.lowerBound))
-                        .deinitialize(count: range.count)
-                }
+                let base = unsafe UnsafeMutablePointer(mutating: _readBase())
+                unsafe (base + Int(bitPattern: range.lowerBound))
+                    .deinitialize(count: Int(bitPattern: range.count))
             }
         }
     }

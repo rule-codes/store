@@ -36,6 +36,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Store.Generational.Handle` (struct)
 - `Store.Generational.Protocol` (protocol)
 - `Store.Initialization` (enum)
+- `Store.Initialization.Error` (enum)
 - `Store.Inline` (struct)
 - `Store.Ledgered` (enum)
 - `Store.Ledgered.Protocol` (typealias)
