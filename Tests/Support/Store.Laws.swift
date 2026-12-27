@@ -59,7 +59,7 @@ extension Store::Store.Laws {
             weak let reference = element
             references.append { reference }
             store.initialize(at: slot, to: element)
-            slot += .one
+            slot = slot.successor.saturating()
         }
         store.deinitialize(range: range)
         return references.allSatisfy { $0() == nil }
@@ -77,7 +77,7 @@ extension Store::Store.Laws {
             var slot = range.lowerBound
             while slot < range.upperBound {
                 expected.append(store[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
         var visited: [Value.Element] = []
@@ -102,7 +102,7 @@ extension Store::Store.Laws {
             var slot = range.lowerBound
             while slot < range.upperBound {
                 same = same && destination[slot] == store[slot]
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
         return same
@@ -127,7 +127,7 @@ extension Store::Store.Laws {
         let upper: Index<Value.Element> = store.capacity.map(Ordinal.init)
         while slot < upper {
             every = every && store[slot] == element
-            slot += .one
+            slot = slot.successor.saturating()
         }
         return ledger && every
     }

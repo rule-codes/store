@@ -113,77 +113,77 @@
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable, Element is Copyable.swift copy call",
-    "digest": "105a94fac09e5c2b-6a7278d23366bc27",
+    "digest": "fd30807e88fe4901-6a7278d23366bc27",
     "claim": "precondition",
     "reason": "_copy hands each slot to the subscript and initialize(at:to:), requirements of Store.Protocol that can neither fail nor return nothing. The ledger names the slots of the source; the destination must hold them vacant and within its capacity. The exit test copying past either capacity or onto an initialized slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable, Element is Copyable.swift fill call",
-    "digest": "a581cd269074541c-f4e39ddf4329efc1",
+    "digest": "3008985f5ad994f3-31b7ff9e6b356447",
     "claim": "precondition",
     "reason": "fill(range:with:) hands each slot to initialize(at:to:), a requirement of Store.Protocol that can neither fail nor return nothing. fill(with:) has emptied the store and names only slots below its capacity, so only a store whose capacity or ledger is not true, or that fills in a fixed order, stops here.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable, Element is Equatable.swift contains call",
-    "digest": "b32e8e4749b13098-6a7278d23366bc27",
+    "digest": "14441926f0d0a28b-6a7278d23366bc27",
     "claim": "precondition",
     "reason": "contains(where:) reads each slot that the ledger names through the subscript, a requirement of Store.Protocol that can neither fail nor return nothing. The store owes a ledger that is true, and Store.Inline refuses one past its capacity.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable.swift contains call",
-    "digest": "514237def980a7bb-6a7278d23366bc27",
+    "digest": "ab7362cd03c6affe-6a7278d23366bc27",
     "claim": "precondition",
     "reason": "The subscript is a requirement of Store.Protocol, a read that can neither fail nor return nothing. contains(where:) reads only slots that the ledger of the store names; the store owes a ledger that is true, and Store.Inline refuses one past its capacity.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable.swift forEach call",
-    "digest": "a87742fe2fe36fe0-6a7278d23366bc27",
+    "digest": "96b1310ded0a5aa0-6a7278d23366bc27",
     "claim": "precondition",
     "reason": "The subscript is a requirement of Store.Protocol, a read that can neither fail nor return nothing. forEach reads only slots that the ledger of the store names; the store owes a ledger that is true, and Store.Inline refuses one past its capacity.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreLedgeredProtocol where Self is ~Copyable.swift reduce call",
-    "digest": "704e699a39081a74-6a7278d23366bc27",
+    "digest": "6619cb3c1f4b194a-6a7278d23366bc27",
     "claim": "precondition",
     "reason": "forEach reads each slot that the ledger names through the subscript, a requirement of Store.Protocol that can neither fail nor return nothing. The store owes a ledger that is true, and Store.Inline refuses one past its capacity.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol where Self is ~Copyable, Element is Copyable.swift _copy call",
-    "digest": "3a7d940471920c99-69ef7c04e6099ac0",
+    "digest": "07df0f2d98885391-24f97bb89dafa0f6",
     "claim": "precondition",
     "reason": "initialize(at:to:) is a requirement of Store.Protocol and can neither fail nor return nothing. A copy needs vacant slots within the capacity of the destination; the exit test copying past either capacity or onto an initialized slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol where Self is ~Copyable, Element is Copyable.swift _copy call",
-    "digest": "6d492e14cf9a52b6-69ef7c04e6099ac0",
+    "digest": "fa9faebedfe23382-24f97bb89dafa0f6",
     "claim": "precondition",
     "reason": "The subscript is a requirement of Store.Protocol, a read that can neither fail nor return nothing. A copy needs initialized slots in the source; the exit test copying past either capacity or onto an initialized slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol where Self is ~Copyable, Element is Copyable.swift copy call",
-    "digest": "0395f93b667b9a7d-b03bb7c5a1f74811",
+    "digest": "772cdfa9fa2f0e29-b03bb7c5a1f74811",
     "claim": "precondition",
     "reason": "_copy hands each slot to the subscript and initialize(at:to:), requirements of Store.Protocol that can neither fail nor return nothing. The first count slots must be initialized in the source and vacant in the destination. The exit test copying past either capacity or onto an initialized slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol where Self is ~Copyable, Element is Copyable.swift fill call",
-    "digest": "0d279151d63abca9-467dc5a2db50b47d",
+    "digest": "47c47319ca38d18e-467dc5a2db50b47d",
     "claim": "precondition",
     "reason": "initialize(at:to:) is a requirement of Store.Protocol and can neither fail nor return nothing. fill(range:with:) needs a range of vacant slots within the capacity; the exit test a run that passes the capacity or meets an initialized or vacant slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol.swift deinitialize call",
-    "digest": "5d4443bee02ac297-467dc5a2db50b47d",
+    "digest": "44db08a3502b48f7-467dc5a2db50b47d",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. deinitialize(range:) needs a range of initialized slots; the exit test a run that passes the capacity or meets an initialized or vacant slot stops holds it.",
     "writer": 9996
@@ -197,14 +197,14 @@
   },
   {
     "place": "Sources/Store/__StoreProtocol.swift moveInitialize call",
-    "digest": "63aa6fea9db51361-467dc5a2db50b47d",
+    "digest": "5dd4d044f95522df-467dc5a2db50b47d",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. moveInitialize toward lower slots needs a run of initialized slots. A run past the last position hands the store that position, which no capacity reaches; the exit test a run that passes the capacity or meets an initialized or vacant slot stops holds it.",
     "writer": 9996
   },
   {
     "place": "Sources/Store/__StoreProtocol.swift moveInitialize call",
-    "digest": "ee2893841295fd6b-467dc5a2db50b47d",
+    "digest": "f7a27a6743a6565a-467dc5a2db50b47d",
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. moveInitialize toward higher slots needs both runs within the capacity. A run past the last position hands the store that position, which no capacity reaches; the exit test a run that passes the capacity or meets an initialized or vacant slot stops holds it.",
     "writer": 9996

@@ -16,7 +16,7 @@ extension __StoreProtocol where Self: ~Copyable {
         var slot = range.lowerBound
         while slot < range.upperBound {
             _ = move(at: slot)
-            slot += .one
+            slot = slot.successor.saturating()
         }
     }
 
@@ -52,7 +52,7 @@ extension __StoreProtocol where Self: ~Copyable {
                     from: source.advance.saturating(by: offset.map(Cardinal.init)),
                     to: destination.advance.saturating(by: offset.map(Cardinal.init))
                 )
-                offset += .one
+                offset = offset.successor.saturating()
             }
         }
     }

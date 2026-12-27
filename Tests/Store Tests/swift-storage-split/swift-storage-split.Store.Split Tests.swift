@@ -77,7 +77,7 @@ extension `swift-storage-split.Store.Split Tests` {
             let elements = split.elements.initialization
             let lanes = split.lanes.initialization
             #expect(moved == 20)
-            #expect(elements == .one(Swift.Range<Index<Int>>(start: Index<Int>(1), count: .one)))
+            #expect(elements == .one(Swift.Range<Index<Int>>(start: Index<Int>(1), clamping: .one)))
             #expect(lanes == .empty)
         }
     }

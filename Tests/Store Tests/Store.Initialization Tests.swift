@@ -22,15 +22,15 @@ extension `Store.Initialization Tests` {
         @Test
         func `linear(count:) covers 0..<count`() {
             let ledger = Store::Store.Initialization<Int>.linear(count: 3)
-            #expect(ledger == .one(Swift.Range<Index<Int>>(start: .zero, count: 3)))
+            #expect(ledger == .one(Swift.Range<Index<Int>>(start: .zero, clamping: 3)))
             #expect(!ledger.isEmpty)
             #expect(ledger.count == 3)
         }
 
         @Test
         func `.two counts both spans`() {
-            let first = Swift.Range<Index<Int>>(start: .zero, count: 3)
-            let second = Swift.Range<Index<Int>>(start: Index<Int>(6), count: 2)
+            let first = Swift.Range<Index<Int>>(start: .zero, clamping: 3)
+            let second = Swift.Range<Index<Int>>(start: Index<Int>(6), clamping: 2)
             let ledger = Store::Store.Initialization<Int>.two(first: first, second: second)
             #expect(ledger.count == 5)
             #expect(!ledger.isEmpty)
@@ -58,23 +58,23 @@ extension `Store.Initialization Tests` {
 
         @Test
         func `isPrefixShaped is false for .one NOT starting at zero`() {
-            let range = Swift.Range<Index<Int>>(start: Index<Int>(2), count: 3)
+            let range = Swift.Range<Index<Int>>(start: Index<Int>(2), clamping: 3)
             let ledger = Store::Store.Initialization<Int>.one(range)
             #expect(!ledger.isPrefixShaped)
         }
 
         @Test
         func `isPrefixShaped is false for .two (wrapped)`() {
-            let first = Swift.Range<Index<Int>>(start: Index<Int>(6), count: 2)
-            let second = Swift.Range<Index<Int>>(start: .zero, count: 3)
+            let first = Swift.Range<Index<Int>>(start: Index<Int>(6), clamping: 2)
+            let second = Swift.Range<Index<Int>>(start: .zero, clamping: 3)
             let ledger = Store::Store.Initialization<Int>.two(first: first, second: second)
             #expect(!ledger.isPrefixShaped)
         }
 
         @Test
         func `forEach visits ranges in order`() {
-            let first = Swift.Range<Index<Int>>(start: .zero, count: 3)
-            let second = Swift.Range<Index<Int>>(start: Index<Int>(6), count: 2)
+            let first = Swift.Range<Index<Int>>(start: .zero, clamping: 3)
+            let second = Swift.Range<Index<Int>>(start: Index<Int>(6), clamping: 2)
             let ledger = Store::Store.Initialization<Int>.two(first: first, second: second)
 
             var visited: [Swift.Range<Index<Int>>] = []
@@ -89,8 +89,8 @@ extension `Store.Initialization Tests` {
         @Test
         func `linearize packs disjoint ranges into contiguous offsets`() {
 
-            let first = Swift.Range<Index<Int>>(start: Index<Int>(6), count: 2)
-            let second = Swift.Range<Index<Int>>(start: .zero, count: 3)
+            let first = Swift.Range<Index<Int>>(start: Index<Int>(6), clamping: 2)
+            let second = Swift.Range<Index<Int>>(start: .zero, clamping: 3)
             let ledger = Store::Store.Initialization<Int>.two(first: first, second: second)
 
             var visits: [(Swift.Range<Index<Int>>, Index<Int>)] = []
@@ -125,8 +125,8 @@ extension `Store.Initialization Tests` {
             #expect(tail == .linear(count: 3))
             let wrapped = try Store::Store.Initialization<Int>.linear(count: 2).inserting(5)
             let expected = Store::Store.Initialization<Int>.two(
-                first: Swift.Range<Index<Int>>(start: 5, count: .one),
-                second: Swift.Range<Index<Int>>(start: .zero, count: 2)
+                first: Swift.Range<Index<Int>>(start: 5, clamping: .one),
+                second: Swift.Range<Index<Int>>(start: .zero, clamping: 2)
             )
             #expect(wrapped == expected)
             let joined = try wrapped.inserting(4).inserting(3).inserting(2)
@@ -137,11 +137,11 @@ extension `Store.Initialization Tests` {
         func `removing shrinks or splits the range holding the slot`() throws {
             let ledger = Store::Store.Initialization<Int>.linear(count: 4)
             let head = try ledger.removing(.zero)
-            #expect(head == .one(Swift.Range<Index<Int>>(start: 1, count: 3)))
+            #expect(head == .one(Swift.Range<Index<Int>>(start: 1, clamping: 3)))
             let split = try ledger.removing(1)
             let expected = Store::Store.Initialization<Int>.two(
-                first: Swift.Range<Index<Int>>(start: .zero, count: .one),
-                second: Swift.Range<Index<Int>>(start: 2, count: 2)
+                first: Swift.Range<Index<Int>>(start: .zero, clamping: .one),
+                second: Swift.Range<Index<Int>>(start: 2, clamping: 2)
             )
             #expect(split == expected)
             #expect(split.contains(.zero))
@@ -152,39 +152,39 @@ extension `Store.Initialization Tests` {
 
         @Test
         func `removing from either span of a wrapped ledger keeps the other span in its place`() throws {
-            let low = Swift.Range<Index<Int>>(start: .zero, count: 2)
-            let high = Swift.Range<Index<Int>>(start: 4, count: 2)
+            let low = Swift.Range<Index<Int>>(start: .zero, clamping: 2)
+            let high = Swift.Range<Index<Int>>(start: 4, clamping: 2)
             let ledger = Store::Store.Initialization<Int>.two(first: low, second: high)
             #expect(
                 try ledger.removing(.zero)
-                    == .two(first: Swift.Range<Index<Int>>(start: 1, count: .one), second: high)
+                    == .two(first: Swift.Range<Index<Int>>(start: 1, clamping: .one), second: high)
             )
             #expect(
                 try ledger.removing(4)
-                    == .two(first: low, second: Swift.Range<Index<Int>>(start: 5, count: .one))
+                    == .two(first: low, second: Swift.Range<Index<Int>>(start: 5, clamping: .one))
             )
         }
 
         @Test
         func `removing the middle of a span splits it when the other span is empty`() throws {
-            let none = Swift.Range<Index<Int>>(start: .zero, count: .zero)
+            let none = Swift.Range<Index<Int>>(start: .zero, clamping: .zero)
             let ledger = Store::Store.Initialization<Int>.two(
                 first: none,
-                second: Swift.Range<Index<Int>>(start: 4, count: 3)
+                second: Swift.Range<Index<Int>>(start: 4, clamping: 3)
             )
             #expect(
                 try ledger.removing(5)
                     == .two(
-                        first: Swift.Range<Index<Int>>(start: 4, count: .one),
-                        second: Swift.Range<Index<Int>>(start: 6, count: .one)
+                        first: Swift.Range<Index<Int>>(start: 4, clamping: .one),
+                        second: Swift.Range<Index<Int>>(start: 6, clamping: .one)
                     )
             )
         }
 
         @Test
         func `.two is empty only when both spans are`() {
-            let none = Swift.Range<Index<Int>>(start: .zero, count: .zero)
-            let some = Swift.Range<Index<Int>>(start: 4, count: 2)
+            let none = Swift.Range<Index<Int>>(start: .zero, clamping: .zero)
+            let some = Swift.Range<Index<Int>>(start: 4, clamping: 2)
             #expect(!Store::Store.Initialization<Int>.two(first: none, second: some).isEmpty)
             #expect(Store::Store.Initialization<Int>.two(first: none, second: none).isEmpty)
         }

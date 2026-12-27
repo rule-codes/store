@@ -1,4 +1,3 @@
-public import Cardinal
 import Difference
 public import Index
 public import Ordinal
@@ -14,7 +13,7 @@ extension __StoreLedgeredProtocol where Self: ~Copyable {
             var slot = range.lowerBound
             while slot < range.upperBound {
                 try body(self[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
     }
@@ -40,7 +39,7 @@ extension __StoreLedgeredProtocol where Self: ~Copyable {
             var slot = range.lowerBound
             while !found, slot < range.upperBound {
                 found = try predicate(self[slot])
-                slot += .one
+                slot = slot.successor.saturating()
             }
         }
         return found

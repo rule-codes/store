@@ -1,4 +1,3 @@
-public import Cardinal
 import Difference
 public import Index
 public import Ordinal
@@ -11,7 +10,7 @@ extension __StoreProtocol where Self: ~Copyable, Element: Copyable {
         var slot = range.lowerBound
         while slot < range.upperBound {
             initialize(at: slot, to: copy element)
-            slot += .one
+            slot = slot.successor.saturating()
         }
     }
 
@@ -23,7 +22,7 @@ extension __StoreProtocol where Self: ~Copyable, Element: Copyable {
         var slot = range.lowerBound
         while slot < range.upperBound {
             destination.initialize(at: slot, to: self[slot])
-            slot += .one
+            slot = slot.successor.saturating()
         }
     }
 

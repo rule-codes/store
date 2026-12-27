@@ -123,7 +123,7 @@ extension `Store.Inline Tests` {
                 var s = Store::Store.Inline<Item, 4>()
                 s.initialize(at: 2, to: Item(3, log: log))
                 let ledger = s.initialization
-                #expect(ledger == .one(Swift.Range<Index<Item>>(start: 2, count: .one)))
+                #expect(ledger == .one(Swift.Range<Index<Item>>(start: 2, clamping: .one)))
             }
             let ds = log.destroyed.sorted()
             #expect(ds == [3])
@@ -142,7 +142,7 @@ extension `Store.Inline Tests` {
                 #expect(movedID == 1)
                 _ = consume moved
                 let ledger = s.initialization
-                #expect(ledger == .one(Swift.Range<Index<Item>>(start: 1, count: 2)))
+                #expect(ledger == .one(Swift.Range<Index<Item>>(start: 1, clamping: 2)))
                 s.deinitialize(at: 1)
             }
             let ds = log.destroyed.sorted()
@@ -160,8 +160,8 @@ extension `Store.Inline Tests` {
                 #expect(
                     ledger
                         == .two(
-                            first: Swift.Range<Index<Item>>(start: 3, count: .one),
-                            second: Swift.Range<Index<Item>>(start: 0, count: .one)
+                            first: Swift.Range<Index<Item>>(start: 3, clamping: .one),
+                            second: Swift.Range<Index<Item>>(start: 0, clamping: .one)
                         )
                 )
             }
@@ -347,8 +347,8 @@ extension `Store.Inline Tests` {
             s.initialize(at: 1, to: 20)
             s.initialize(at: 2, to: 30)
             let rotated = Store::Store.Initialization<Int>.two(
-                first: Swift.Range<Index<Int>>(start: 1, count: 2),
-                second: Swift.Range<Index<Int>>(start: .zero, count: .one)
+                first: Swift.Range<Index<Int>>(start: 1, clamping: 2),
+                second: Swift.Range<Index<Int>>(start: .zero, clamping: .one)
             )
             s.initialization = rotated
             var visited: [Int] = []
