@@ -181,6 +181,38 @@ extension `Store.Protocol Defaults Tests` {
         }
 
         @Test
+        func `A slot below a count is read, written and swapped like any slot`() {
+            var store = CheckedSlots<Int>([10, 20, nil])
+            let read = unsafe store[1, below: 2]
+            unsafe store[1, below: 2] = 21
+            unsafe store.swapAt(0, 1, below: 2)
+
+            let slots = store.slots
+            #expect(read == 20)
+            #expect(slots == [21, 10, nil])
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A slot at the count cannot be read, written or swapped, though it is within the capacity`() async {
+            await #expect(processExitsWith: .failure) {
+                let store = CheckedSlots<Int>([10, 20, 30])
+                _ = unsafe store[2, below: 2]
+            }
+            await #expect(processExitsWith: .failure) {
+                var store = CheckedSlots<Int>([10, 20, 30])
+                unsafe store[2, below: 2] = 1
+            }
+            await #expect(processExitsWith: .failure) {
+                var store = CheckedSlots<Int>([10, 20, 30])
+                unsafe store.swapAt(0, 2, below: 2)
+            }
+            await #expect(processExitsWith: .failure) {
+                var store = CheckedSlots<Int>([10, 20, 30])
+                unsafe store.swapAt(2, 0, below: 2)
+            }
+        }
+
+        @Test
         func `Moving zero elements or using equal positions leaves every slot untouched`() {
             var store = CheckedSlots<Int>([10, 20, nil])
             store.moveInitialize(from: 0, to: 2, count: 0)

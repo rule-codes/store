@@ -208,5 +208,26 @@
     "claim": "precondition",
     "reason": "Store.Protocol fixes the signature, so the function can neither throw nor return nothing. moveInitialize toward higher slots needs both runs within the capacity. A run past the last position hands the store that position, which no capacity reaches; the exit test a run that passes the capacity or meets an initialized or vacant slot stops holds it.",
     "writer": 9996
+  },
+  {
+    "place": "Sources/Store/Store.Protocol.swift subscript precondition",
+    "digest": "143121d777ceb66f-c9503bfa31db5d9e",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:below:), a get and a set that can neither fail nor return nothing. The slot must be below the count that the caller gives; the exit test a slot at the count cannot be read, written or swapped holds the boundary.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Store/Store.Protocol.swift subscript precondition",
+    "digest": "b33acd8caaa64263-c9503bfa31db5d9e",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of subscript(slot:below:), a get and a set that can neither fail nor return nothing. The slot must be below the count that the caller gives; the exit test a slot at the count cannot be read, written or swapped holds the boundary.",
+    "writer": 10554
+  },
+  {
+    "place": "Sources/Store/Store.Protocol.swift swapAt precondition",
+    "digest": "04161fc87b5d8d00-c9503bfa31db5d9e",
+    "claim": "precondition",
+    "reason": "Store.Protocol fixes the signature of swapAt(_:_:below:), which can neither throw nor return nothing. Both slots must be below the count that the caller gives; the exit test a slot at the count cannot be read, written or swapped holds the boundary.",
+    "writer": 10554
   }
 ]

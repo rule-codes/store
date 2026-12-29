@@ -217,6 +217,23 @@
         }
 
         @Test
+        func `__StoreProtocol.subscript(_:below:) makes no allocation`() {
+            Self.record("__StoreProtocol.subscript(_:below:)", expected: 0) {
+                let store = Self.storeFilled()
+                Benchmark.consume(unsafe store[Self.storeSecond, below: Self.storeCount])
+            }
+        }
+
+        @Test
+        func `__StoreProtocol.swapAt(_:_:below:) makes no allocation`() {
+            Self.record("__StoreProtocol.swapAt(_:_:below:)", expected: 0) {
+                var store = Self.storeFilled()
+                unsafe store.swapAt(Self.storeFirst, Self.storeSecond, below: Self.storeCount)
+                Benchmark.consume(store[Self.storeFirst])
+            }
+        }
+
+        @Test
         func `__StoreProtocol.moveInitialize(from:to:count:) makes no allocation`() {
             Self.record("__StoreProtocol.moveInitialize(from:to:count:)", expected: 0) {
                 var store = Self.storeFilled()

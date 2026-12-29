@@ -10,6 +10,9 @@ public protocol __StoreProtocol: ~Copyable {
 
     subscript(slot: Index<Element>) -> Element { get set }
 
+    @unsafe
+    subscript(slot: Index<Element>, below count: Index<Element>.Count) -> Element { get set }
+
     mutating func initialize(at slot: Index<Element>, to element: consuming Element)
 
     mutating func move(at slot: Index<Element>) -> Element
@@ -17,6 +20,9 @@ public protocol __StoreProtocol: ~Copyable {
     mutating func deinitialize(range: Swift.Range<Index<Element>>)
 
     mutating func swapAt(_ i: Index<Element>, _ j: Index<Element>)
+
+    @unsafe
+    mutating func swapAt(_ i: Index<Element>, _ j: Index<Element>, below count: Index<Element>.Count)
 
     mutating func moveInitialize(
         from source: Index<Element>,
@@ -42,6 +48,34 @@ extension __StoreProtocol where Self: ~Copyable {
         let b = move(at: j)
         initialize(at: i, to: b)
         initialize(at: j, to: a)
+    }
+}
+
+extension __StoreProtocol where Self: ~Copyable {
+
+    @unsafe
+    @inlinable
+    public subscript(slot: Index<Element>, below count: Index<Element>.Count) -> Element {
+        _read {
+            precondition(slot < count.map(Ordinal.init), "Store.Protocol: the slot must be below the count")
+            yield self[slot]
+        }
+        _modify {
+            precondition(slot < count.map(Ordinal.init), "Store.Protocol: the slot must be below the count")
+            yield &self[slot]
+        }
+    }
+
+    @unsafe
+    @inlinable
+    public mutating func swapAt(
+        _ i: Index<Element>,
+        _ j: Index<Element>,
+        below count: Index<Element>.Count
+    ) {
+        let end = count.map(Ordinal.init)
+        precondition(i < end && j < end, "Store.Protocol: both slots must be below the count")
+        swapAt(i, j)
     }
 }
 
