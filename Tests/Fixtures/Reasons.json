@@ -21,20 +21,6 @@
     "writer": 11689
   },
   {
-    "place": "Sources/Store/Store.Inline+Store.Protocol.swift _readBase unseen",
-    "digest": "c11a16f2a5b62ab9-5d3b6da051ce4ec7",
-    "claim": "safe",
-    "reason": "withUnsafePointer takes every value: it hands over the address of _storage, which always exists, and the closure only names the type of what is there. Nothing in _readBase reads through the pointer.",
-    "writer": 11689
-  },
-  {
-    "place": "Sources/Store/Store.Inline+Store.Protocol.swift _withBase unseen",
-    "digest": "0fbf7af72cce822e-5d3b6da051ce4ec7",
-    "claim": "safe",
-    "reason": "withUnsafeMutablePointer takes every value: it hands over the address of _storage, which always exists, and the closure only names the type of what is there and calls body. What body does with the pointer is written, and judged, in the callers of _withBase.",
-    "writer": 11689
-  },
-  {
     "place": "Sources/Store/Store.Inline+Store.Protocol.swift initialization precondition",
     "digest": "16156ea9f037f867-e7a69a25d7285a6b",
     "claim": "precondition",
