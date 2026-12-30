@@ -41,3 +41,7 @@ extension Store::Store.Split where Lanes: ~Copyable, Elements: ~Copyable {
         _modify { yield &_elements }
     }
 }
+
+extension Store::Store.Split: Swift.Sendable where Lanes: Swift.Sendable & ~Copyable, Elements: Swift.Sendable & ~Copyable {}
+extension Store::Store.Split: Swift.Equatable where Lanes: Swift.Equatable, Elements: Swift.Equatable {}
+extension Store::Store.Split: Swift.Hashable where Lanes: Swift.Hashable, Elements: Swift.Hashable {}
