@@ -1,6 +1,7 @@
 import Cardinal
 import Index
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Store
 import Tagged
 import Testing
@@ -217,7 +218,7 @@ extension `Store.Inline Tests` {
             #expect(total == 21)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `initializing a slot that is already initialized traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -226,7 +227,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `initializing a slot that needs a third range traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 8>()
@@ -236,7 +237,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `moving a vacant slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -245,7 +246,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `swapping with a vacant slot traps`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -254,7 +255,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the slot at the capacity cannot be initialized read or written`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -270,7 +271,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a run that passes the capacity or meets an initialized or vacant slot stops`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()
@@ -298,7 +299,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `copying past either capacity or onto an initialized slot stops`() async {
             await #expect(processExitsWith: .failure) {
                 var source = Store::Store.Inline<Int, 4>()
@@ -321,7 +322,7 @@ extension `Store.Inline Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a ledger that reaches past the capacity is refused`() async {
             await #expect(processExitsWith: .failure) {
                 var s = Store::Store.Inline<Int, 4>()

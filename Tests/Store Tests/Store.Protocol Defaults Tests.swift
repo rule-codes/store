@@ -1,4 +1,5 @@
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Store
 import Testing
 
@@ -192,7 +193,7 @@ extension `Store.Protocol Defaults Tests` {
             #expect(slots == [21, 10, nil])
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A slot at the count cannot be read, written or swapped, though it is within the capacity`() async {
             await #expect(processExitsWith: .failure) {
                 let store = CheckedSlots<Int>([10, 20, 30])
